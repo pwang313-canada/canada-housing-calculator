@@ -348,7 +348,7 @@ export default function ComparisonResults() {
         <Text style={styles.title}>Smart Housing Comparison</Text>
         <Text style={styles.subtitle}>Includes investment opportunity cost</Text>
         
-        <View style={styles.inputGroup}>
+        {/* <View style={styles.inputGroup}>
           <Text style={styles.label}>Location</Text>
           <View style={styles.pickerContainer}>
             <Picker
@@ -360,7 +360,7 @@ export default function ComparisonResults() {
               ))}
             </Picker>
           </View>
-        </View>
+        </View> */}
 
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>🏠 Buying Assumptions</Text>

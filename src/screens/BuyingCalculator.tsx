@@ -92,7 +92,7 @@ export default function BuyingCalculator() {
       <View style={styles.content}>
         <Text style={styles.title}>Buying Calculator</Text>
         
-        <View style={styles.inputGroup}>
+        {/* <View style={styles.inputGroup}>
           <Text style={styles.label}>Location</Text>
           <View style={styles.pickerContainer}>
             <Picker
@@ -104,7 +104,7 @@ export default function BuyingCalculator() {
               ))}
             </Picker>
           </View>
-        </View>
+        </View> */}
 
         <View style={styles.inputGroup}>
           <Text style={styles.label}>Purchase Price ($)</Text>

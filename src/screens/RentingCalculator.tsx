@@ -54,7 +54,7 @@ export default function RentingCalculator() {
       <View style={styles.content}>
         <Text style={styles.title}>Renting Calculator</Text>
         
-        <View style={styles.inputGroup}>
+        {/* <View style={styles.inputGroup}>
           <Text style={styles.label}>Location</Text>
           <View style={styles.pickerContainer}>
             <Picker
@@ -66,7 +66,7 @@ export default function RentingCalculator() {
               ))}
             </Picker>
           </View>
-        </View>
+        </View> */}
 
         <View style={styles.inputGroup}>
           <Text style={styles.label}>Monthly Rent ($)</Text>
