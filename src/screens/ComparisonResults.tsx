@@ -11,6 +11,7 @@ import {
   Dimensions,
 } from 'react-native';
 import { Picker } from '@react-native-picker/picker';
+import { LineChart } from 'react-native-chart-kit';
 import { getCityOptions, getLocationData } from '../services/locationData';
 import { calculateBuying, calculateRenting, compareOptionsWithInvestment } from '../services/calculator';
 import { ComparisonResult, MarketAssumptions } from '../types/housing';
@@ -30,6 +31,11 @@ export default function ComparisonResults() {
   const [sellingCosts, setSellingCosts] = useState('5');
   
   const [result, setResult] = useState<ComparisonResult | null>(null);
+  const [chartData, setChartData] = useState<{
+    years: number[];
+    buyingNetWorth: number[];
+    rentingNetWorth: number[];
+  } | null>(null);
   
   // Modal states
   const [modalVisible, setModalVisible] = useState(false);
@@ -65,6 +71,76 @@ export default function ComparisonResults() {
     return parseFloat(value.replace(/,/g, '')) || 0;
   };
 
+  const generateChartData = (comparison: ComparisonResult) => {
+    const years = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20];
+    const buyingData: number[] = [];
+    const rentingData: number[] = [];
+    
+    for (let year of years) {
+      // Get buying net worth for this year
+      let buyingValue = 0;
+      let rentingValue = 0;
+      
+      if (year === 3) buyingValue = comparison.buyingNetWorth.after3Years;
+      else if (year === 5) buyingValue = comparison.buyingNetWorth.after5Years;
+      else if (year === 10) buyingValue = comparison.buyingNetWorth.after10Years;
+      else if (year === 20) buyingValue = comparison.buyingNetWorth.after20Years;
+      else {
+        // Interpolate between known points
+        if (year < 3) {
+          buyingValue = (comparison.buyingNetWorth.after3Years / 3) * year;
+        } else if (year < 5) {
+          const prevValue = comparison.buyingNetWorth.after3Years;
+          const nextValue = comparison.buyingNetWorth.after5Years;
+          const progress = (year - 3) / 2;
+          buyingValue = prevValue + (nextValue - prevValue) * progress;
+        } else if (year < 10) {
+          const prevValue = comparison.buyingNetWorth.after5Years;
+          const nextValue = comparison.buyingNetWorth.after10Years;
+          const progress = (year - 5) / 5;
+          buyingValue = prevValue + (nextValue - prevValue) * progress;
+        } else {
+          const prevValue = comparison.buyingNetWorth.after10Years;
+          const nextValue = comparison.buyingNetWorth.after20Years;
+          const progress = (year - 10) / 10;
+          buyingValue = prevValue + (nextValue - prevValue) * progress;
+        }
+      }
+      
+      // Get renting net worth for this year
+      if (year === 3) rentingValue = comparison.rentingNetWorth.after3Years;
+      else if (year === 5) rentingValue = comparison.rentingNetWorth.after5Years;
+      else if (year === 10) rentingValue = comparison.rentingNetWorth.after10Years;
+      else if (year === 20) rentingValue = comparison.rentingNetWorth.after20Years;
+      else {
+        // Interpolate between known points
+        if (year < 3) {
+          rentingValue = (comparison.rentingNetWorth.after3Years / 3) * year;
+        } else if (year < 5) {
+          const prevValue = comparison.rentingNetWorth.after3Years;
+          const nextValue = comparison.rentingNetWorth.after5Years;
+          const progress = (year - 3) / 2;
+          rentingValue = prevValue + (nextValue - prevValue) * progress;
+        } else if (year < 10) {
+          const prevValue = comparison.rentingNetWorth.after5Years;
+          const nextValue = comparison.rentingNetWorth.after10Years;
+          const progress = (year - 5) / 5;
+          rentingValue = prevValue + (nextValue - prevValue) * progress;
+        } else {
+          const prevValue = comparison.rentingNetWorth.after10Years;
+          const nextValue = comparison.rentingNetWorth.after20Years;
+          const progress = (year - 10) / 10;
+          rentingValue = prevValue + (nextValue - prevValue) * progress;
+        }
+      }
+      
+      buyingData.push(buyingValue);
+      rentingData.push(rentingValue);
+    }
+    
+    return { years, buyingNetWorth: buyingData, rentingNetWorth: rentingData };
+  };
+
   const compare = () => {
     const price = parseNumericValue(purchasePrice);
     const downPercent = parseFloat(downPaymentPercent);
@@ -93,6 +169,10 @@ export default function ComparisonResults() {
     const rentingResult = calculateRenting(rent, location, 2, 100);
     const comparison = compareOptionsWithInvestment(buyingResult, rentingResult, marketAssumptions);
     setResult(comparison);
+    
+    // Generate chart data
+    const chartData = generateChartData(comparison);
+    setChartData(chartData);
   };
 
   const formatCurrency = (value: number) => {
@@ -111,6 +191,15 @@ export default function ComparisonResults() {
       minimumFractionDigits: 2,
       maximumFractionDigits: 2,
     }).format(value);
+  };
+
+  const formatShortCurrency = (value: number) => {
+    if (value >= 1000000) {
+      return `$${(value / 1000000).toFixed(1)}M`;
+    } else if (value >= 1000) {
+      return `$${(value / 1000).toFixed(0)}K`;
+    }
+    return `$${value.toFixed(0)}`;
   };
 
   const showBuyingDetails = (years: number) => {
@@ -363,141 +452,203 @@ export default function ComparisonResults() {
           <Text style={styles.buttonText}>Compare & Analyze</Text>
         </TouchableOpacity>
 
-        {result && (
-          <View style={styles.resultContainer}>
-            <View style={[styles.recommendationBanner, { backgroundColor: getRecommendationColor() + '20' }]}>
-              <Text style={[styles.recommendationText, { color: getRecommendationColor() }]}>
-                {getRecommendationText()}
-              </Text>
-            </View>
-
-            <Text style={styles.resultTitle}>💰 Net Worth Comparison</Text>
-            <Text style={styles.resultSubtitle}>Tap on any value to see detailed calculation</Text>
-            
-            <View style={styles.comparisonTable}>
-              <View style={styles.tableHeader}>
-                <Text style={[styles.tableHeaderCell, styles.colYears]}>Years</Text>
-                <Text style={[styles.tableHeaderCell, styles.colBuying]}>Buying Net Worth</Text>
-                <Text style={[styles.tableHeaderCell, styles.colRenting]}>Renting + Investing</Text>
-                <Text style={[styles.tableHeaderCell, styles.colBetter]}>Better Option</Text>
-              </View>
-              
-              <View style={styles.tableRow}>
-                <Text style={[styles.tableCell, styles.colYears, styles.yearText]}>3</Text>
-                <TouchableOpacity 
-                  style={[styles.tableCell, styles.colBuying]}
-                  onPress={() => showBuyingDetails(3)}
-                >
-                  <Text style={styles.clickableValue}>
-                    {formatCurrency(result.buyingNetWorth.after3Years)}
-                  </Text>
-                </TouchableOpacity>
-                <TouchableOpacity 
-                  style={[styles.tableCell, styles.colRenting]}
-                  onPress={() => showRentingDetails(3)}
-                >
-                  <Text style={styles.clickableValue}>
-                    {formatCurrency(result.rentingNetWorth.after3Years)}
-                  </Text>
-                </TouchableOpacity>
-                <View style={[styles.tableCell, styles.colBetter]}>
-                  <Text style={[styles.betterOptionText, 
-                    result.bestOptionByYear.year3 === 'buy' ? styles.buyText : styles.rentText]}>
-                    {result.bestOptionByYear.year3 === 'buy' ? '🏠 Buy' : '📈 Rent+Invest'}
-                  </Text>
+        {result && chartData && (
+          <View>
+            {/* Chart Section */}
+            <View style={styles.chartContainer}>
+              <Text style={styles.chartTitle}>📊 Net Worth Projection (20 Years)</Text>
+              <Text style={styles.chartSubtitle}>Buying vs Renting + Investing</Text>
+              <ScrollView horizontal showsHorizontalScrollIndicator={true}>
+                <View>
+                  <LineChart
+                    data={{
+                      labels: chartData.years.filter(y => y % 2 === 0 || y === 1).map(y => y.toString()),
+                      datasets: [
+                        {
+                          data: chartData.buyingNetWorth,
+                          color: (opacity = 1) => `rgba(52, 199, 89, ${opacity})`,
+                          strokeWidth: 3,
+                        },
+                        {
+                          data: chartData.rentingNetWorth,
+                          color: (opacity = 1) => `rgba(0, 122, 255, ${opacity})`,
+                          strokeWidth: 3,
+                        },
+                      ],
+                      legend: ['Buying Net Worth', 'Renting + Investing'],
+                    }}
+                    width={Math.max(screenWidth - 40, 800)}
+                    height={320}
+                    chartConfig={{
+                      backgroundColor: '#ffffff',
+                      backgroundGradientFrom: '#ffffff',
+                      backgroundGradientTo: '#ffffff',
+                      decimalPlaces: 0,
+                      color: (opacity = 1) => `rgba(0, 0, 0, ${opacity})`,
+                      labelColor: (opacity = 1) => `rgba(0, 0, 0, ${opacity})`,
+                      style: {
+                        borderRadius: 16,
+                      },
+                      propsForDots: {
+                        r: '6',
+                        strokeWidth: '2',
+                        stroke: '#ffa726',
+                      },
+                      formatYLabel: (value) => formatShortCurrency(parseFloat(value)),
+                    }}
+                    bezier
+                    style={styles.chart}
+                    formatYLabel={(value) => formatShortCurrency(parseFloat(value))}
+                  />
                 </View>
-              </View>
-              
-              <View style={styles.tableRow}>
-                <Text style={[styles.tableCell, styles.colYears, styles.yearText]}>5</Text>
-                <TouchableOpacity 
-                  style={[styles.tableCell, styles.colBuying]}
-                  onPress={() => showBuyingDetails(5)}
-                >
-                  <Text style={styles.clickableValue}>
-                    {formatCurrency(result.buyingNetWorth.after5Years)}
-                  </Text>
-                </TouchableOpacity>
-                <TouchableOpacity 
-                  style={[styles.tableCell, styles.colRenting]}
-                  onPress={() => showRentingDetails(5)}
-                >
-                  <Text style={styles.clickableValue}>
-                    {formatCurrency(result.rentingNetWorth.after5Years)}
-                  </Text>
-                </TouchableOpacity>
-                <View style={[styles.tableCell, styles.colBetter]}>
-                  <Text style={[styles.betterOptionText,
-                    result.bestOptionByYear.year5 === 'buy' ? styles.buyText : styles.rentText]}>
-                    {result.bestOptionByYear.year5 === 'buy' ? '🏠 Buy' : '📈 Rent+Invest'}
-                  </Text>
+              </ScrollView>
+              <View style={styles.legendContainer}>
+                <View style={styles.legendItem}>
+                  <View style={[styles.legendColor, { backgroundColor: '#34C759' }]} />
+                  <Text style={styles.legendText}>Buying Net Worth</Text>
                 </View>
-              </View>
-              
-              <View style={styles.tableRow}>
-                <Text style={[styles.tableCell, styles.colYears, styles.yearText]}>10</Text>
-                <TouchableOpacity 
-                  style={[styles.tableCell, styles.colBuying]}
-                  onPress={() => showBuyingDetails(10)}
-                >
-                  <Text style={styles.clickableValue}>
-                    {formatCurrency(result.buyingNetWorth.after10Years)}
-                  </Text>
-                </TouchableOpacity>
-                <TouchableOpacity 
-                  style={[styles.tableCell, styles.colRenting]}
-                  onPress={() => showRentingDetails(10)}
-                >
-                  <Text style={styles.clickableValue}>
-                    {formatCurrency(result.rentingNetWorth.after10Years)}
-                  </Text>
-                </TouchableOpacity>
-                <View style={[styles.tableCell, styles.colBetter]}>
-                  <Text style={[styles.betterOptionText,
-                    result.bestOptionByYear.year10 === 'buy' ? styles.buyText : styles.rentText]}>
-                    {result.bestOptionByYear.year10 === 'buy' ? '🏠 Buy' : '📈 Rent+Invest'}
-                  </Text>
-                </View>
-              </View>
-              
-              <View style={styles.tableRow}>
-                <Text style={[styles.tableCell, styles.colYears, styles.yearText]}>20</Text>
-                <TouchableOpacity 
-                  style={[styles.tableCell, styles.colBuying]}
-                  onPress={() => showBuyingDetails(20)}
-                >
-                  <Text style={styles.clickableValue}>
-                    {formatCurrency(result.buyingNetWorth.after20Years)}
-                  </Text>
-                </TouchableOpacity>
-                <TouchableOpacity 
-                  style={[styles.tableCell, styles.colRenting]}
-                  onPress={() => showRentingDetails(20)}
-                >
-                  <Text style={styles.clickableValue}>
-                    {formatCurrency(result.rentingNetWorth.after20Years)}
-                  </Text>
-                </TouchableOpacity>
-                <View style={[styles.tableCell, styles.colBetter]}>
-                  <Text style={[styles.betterOptionText,
-                    result.bestOptionByYear.year20 === 'buy' ? styles.buyText : styles.rentText]}>
-                    {result.bestOptionByYear.year20 === 'buy' ? '🏠 Buy' : '📈 Rent+Invest'}
-                  </Text>
+                <View style={styles.legendItem}>
+                  <View style={[styles.legendColor, { backgroundColor: '#007AFF' }]} />
+                  <Text style={styles.legendText}>Renting + Investing</Text>
                 </View>
               </View>
             </View>
 
-            {result.breakEvenYears > 0 && result.breakEvenYears <= 30 && (
-              <View style={styles.breakEvenBox}>
-                <Text style={styles.breakEvenTitle}>📊 Break-even Analysis</Text>
-                <Text style={styles.breakEvenText}>
-                  If you plan to stay for {result.breakEvenYears.toFixed(1)} years or more, buying becomes better.
-                </Text>
-                <Text style={styles.breakEvenSubtext}>
-                  Before {result.breakEvenYears.toFixed(1)} years, renting + investing yields higher net worth.
+            <View style={styles.resultContainer}>
+              <View style={[styles.recommendationBanner, { backgroundColor: getRecommendationColor() + '20' }]}>
+                <Text style={[styles.recommendationText, { color: getRecommendationColor() }]}>
+                  {getRecommendationText()}
                 </Text>
               </View>
-            )}
+
+              <Text style={styles.resultTitle}>💰 Net Worth Comparison</Text>
+              <Text style={styles.resultSubtitle}>Tap on any value to see detailed calculation</Text>
+              
+              <View style={styles.comparisonTable}>
+                <View style={styles.tableHeader}>
+                  <Text style={[styles.tableHeaderCell, styles.colYears]}>Years</Text>
+                  <Text style={[styles.tableHeaderCell, styles.colBuying]}>Buying Net Worth</Text>
+                  <Text style={[styles.tableHeaderCell, styles.colRenting]}>Renting + Investing</Text>
+                  <Text style={[styles.tableHeaderCell, styles.colBetter]}>Better Option</Text>
+                </View>
+                
+                <View style={styles.tableRow}>
+                  <Text style={[styles.tableCell, styles.colYears, styles.yearText]}>3</Text>
+                  <TouchableOpacity 
+                    style={[styles.tableCell, styles.colBuying, styles.centeredContent]}
+                    onPress={() => showBuyingDetails(3)}
+                  >
+                    <Text style={styles.clickableValue}>
+                      {formatCurrency(result.buyingNetWorth.after3Years)}
+                    </Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity 
+                    style={[styles.tableCell, styles.colRenting, styles.centeredContent]}
+                    onPress={() => showRentingDetails(3)}
+                  >
+                    <Text style={styles.clickableValue}>
+                      {formatCurrency(result.rentingNetWorth.after3Years)}
+                    </Text>
+                  </TouchableOpacity>
+                  <View style={[styles.tableCell, styles.colBetter]}>
+                    <Text style={[styles.betterOptionText, 
+                      result.bestOptionByYear.year3 === 'buy' ? styles.buyText : styles.rentText]}>
+                      {result.bestOptionByYear.year3 === 'buy' ? '🏠 Buy' : '📈 Rent+Invest'}
+                    </Text>
+                  </View>
+                </View>
+                
+                <View style={styles.tableRow}>
+                  <Text style={[styles.tableCell, styles.colYears, styles.yearText]}>5</Text>
+                  <TouchableOpacity 
+                    style={[styles.tableCell, styles.colBuying, styles.centeredContent]}
+                    onPress={() => showBuyingDetails(5)}
+                  >
+                    <Text style={styles.clickableValue}>
+                      {formatCurrency(result.buyingNetWorth.after5Years)}
+                    </Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity 
+                    style={[styles.tableCell, styles.colRenting, styles.centeredContent]}
+                    onPress={() => showRentingDetails(5)}
+                  >
+                    <Text style={styles.clickableValue}>
+                      {formatCurrency(result.rentingNetWorth.after5Years)}
+                    </Text>
+                  </TouchableOpacity>
+                  <View style={[styles.tableCell, styles.colBetter]}>
+                    <Text style={[styles.betterOptionText,
+                      result.bestOptionByYear.year5 === 'buy' ? styles.buyText : styles.rentText]}>
+                      {result.bestOptionByYear.year5 === 'buy' ? '🏠 Buy' : '📈 Rent+Invest'}
+                    </Text>
+                  </View>
+                </View>
+                
+                <View style={styles.tableRow}>
+                  <Text style={[styles.tableCell, styles.colYears, styles.yearText]}>10</Text>
+                  <TouchableOpacity 
+                    style={[styles.tableCell, styles.colBuying, styles.centeredContent]}
+                    onPress={() => showBuyingDetails(10)}
+                  >
+                    <Text style={styles.clickableValue}>
+                      {formatCurrency(result.buyingNetWorth.after10Years)}
+                    </Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity 
+                    style={[styles.tableCell, styles.colRenting, styles.centeredContent]}
+                    onPress={() => showRentingDetails(10)}
+                  >
+                    <Text style={styles.clickableValue}>
+                      {formatCurrency(result.rentingNetWorth.after10Years)}
+                    </Text>
+                  </TouchableOpacity>
+                  <View style={[styles.tableCell, styles.colBetter]}>
+                    <Text style={[styles.betterOptionText,
+                      result.bestOptionByYear.year10 === 'buy' ? styles.buyText : styles.rentText]}>
+                      {result.bestOptionByYear.year10 === 'buy' ? '🏠 Buy' : '📈 Rent+Invest'}
+                    </Text>
+                  </View>
+                </View>
+                
+                <View style={styles.tableRow}>
+                  <Text style={[styles.tableCell, styles.colYears, styles.yearText]}>20</Text>
+                  <TouchableOpacity 
+                    style={[styles.tableCell, styles.colBuying, styles.centeredContent]}
+                    onPress={() => showBuyingDetails(20)}
+                  >
+                    <Text style={styles.clickableValue}>
+                      {formatCurrency(result.buyingNetWorth.after20Years)}
+                    </Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity 
+                    style={[styles.tableCell, styles.colRenting, styles.centeredContent]}
+                    onPress={() => showRentingDetails(20)}
+                  >
+                    <Text style={styles.clickableValue}>
+                      {formatCurrency(result.rentingNetWorth.after20Years)}
+                    </Text>
+                  </TouchableOpacity>
+                  <View style={[styles.tableCell, styles.colBetter]}>
+                    <Text style={[styles.betterOptionText,
+                      result.bestOptionByYear.year20 === 'buy' ? styles.buyText : styles.rentText]}>
+                      {result.bestOptionByYear.year20 === 'buy' ? '🏠 Buy' : '📈 Rent+Invest'}
+                    </Text>
+                  </View>
+                </View>
+              </View>
+
+              {result.breakEvenYears > 0 && result.breakEvenYears <= 30 && (
+                <View style={styles.breakEvenBox}>
+                  <Text style={styles.breakEvenTitle}>📊 Break-even Analysis</Text>
+                  <Text style={styles.breakEvenText}>
+                    If you plan to stay for {result.breakEvenYears.toFixed(1)} years or more, buying becomes better.
+                  </Text>
+                  <Text style={styles.breakEvenSubtext}>
+                    Before {result.breakEvenYears.toFixed(1)} years, renting + investing yields higher net worth.
+                  </Text>
+                </View>
+              )}
+            </View>
           </View>
         )}
       </View>
@@ -706,7 +857,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#f5f5f5',
   },
   content: {
-    padding: 6, // Reduced from 20
+    padding: 16,
   },
   title: {
     fontSize: 28,
@@ -715,7 +866,7 @@ const styles = StyleSheet.create({
     color: '#333',
   },
   subtitle: {
-    fontSize: 10,
+    fontSize: 14,
     color: '#666',
     marginBottom: 20,
   },
@@ -768,16 +919,62 @@ const styles = StyleSheet.create({
     fontSize: 18,
     fontWeight: '600',
   },
+  chartContainer: {
+    backgroundColor: '#fff',
+    borderRadius: 12,
+    padding: 16,
+    marginBottom: 20,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    elevation: 3,
+  },
+  chartTitle: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    marginBottom: 5,
+    color: '#333',
+  },
+  chartSubtitle: {
+    fontSize: 12,
+    color: '#666',
+    marginBottom: 15,
+  },
+  chart: {
+    marginVertical: 8,
+    borderRadius: 16,
+  },
+  legendContainer: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    marginTop: 10,
+    gap: 20,
+  },
+  legendItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  legendColor: {
+    width: 20,
+    height: 20,
+    borderRadius: 4,
+  },
+  legendText: {
+    fontSize: 12,
+    color: '#666',
+  },
   resultContainer: {
     backgroundColor: '#fff',
     borderRadius: 12,
-    padding: 16, // Reduced from 20
+    padding: 16,
     marginTop: 10,
   },
   recommendationBanner: {
-    padding: 12, // Reduced from 15
+    padding: 12,
     borderRadius: 8,
-    marginBottom: 16, // Reduced from 20
+    marginBottom: 16,
     alignItems: 'center',
   },
   recommendationText: {
@@ -805,7 +1002,8 @@ const styles = StyleSheet.create({
   tableHeader: {
     flexDirection: 'row',
     backgroundColor: '#f0f0f0',
-    padding: 10,
+    paddingVertical: 12,
+    paddingHorizontal: 8,
     borderBottomWidth: 1,
     borderBottomColor: '#ddd',
   },
@@ -816,26 +1014,32 @@ const styles = StyleSheet.create({
   },
   colYears: {
     width: '12%',
-    textAlign: 'left',
+    textAlign: 'center',
   },
   colBuying: {
     width: '34%',
     textAlign: 'center',
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   colRenting: {
     width: '34%',
     textAlign: 'center',
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   colBetter: {
     width: '20%',
-    textAlign: 'left',
+    textAlign: 'center',
   },
   tableRow: {
     flexDirection: 'row',
-    padding: 8,
+    paddingVertical: 12,
+    paddingHorizontal: 8,
     borderBottomWidth: 1,
     borderBottomColor: '#eee',
     alignItems: 'center',
+    justifyContent: 'center',
   },
   tableCell: {
     fontSize: 12,
@@ -843,22 +1047,25 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
-  tableCellText: {
-    fontSize: 12,
-    textAlign: 'center',
-  },
   yearText: {
     fontWeight: 'bold',
     fontSize: 14,
+    textAlign: 'center',
   },
   clickableValue: {
     color: '#007AFF',
     textDecorationLine: 'underline',
     fontWeight: '500',
+    textAlign: 'center',
+  },
+  centeredContent: {
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   betterOptionText: {
     fontWeight: 'bold',
     fontSize: 13,
+    textAlign: 'center',
   },
   buyText: {
     color: '#34C759',
@@ -868,13 +1075,13 @@ const styles = StyleSheet.create({
   },
   breakEvenBox: {
     backgroundColor: '#FFF3E0',
-    padding: 12, // Reduced from 15
+    padding: 12,
     borderRadius: 8,
   },
   breakEvenTitle: {
     fontSize: 16,
     fontWeight: 'bold',
-    marginBottom: 8, // Reduced from 10
+    marginBottom: 8,
     color: '#FF9800',
   },
   breakEvenText: {
@@ -896,9 +1103,9 @@ const styles = StyleSheet.create({
   modalContent: {
     backgroundColor: '#fff',
     borderRadius: 20,
-    padding: 16, // Reduced from 20
-    width: screenWidth * 0.92, // Increased width from 90% to 92%
-    maxHeight: screenHeight * 0.85, // Increased from 0.8
+    padding: 16,
+    width: screenWidth * 0.92,
+    maxHeight: screenHeight * 0.85,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.25,
@@ -912,55 +1119,53 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     color: '#333',
   },
-  // Replace the entire modal section in styles with this:
-
   modalScrollView: {
-  maxHeight: screenHeight * 0.65,
-  width: '100%',
+    maxHeight: screenHeight * 0.65,
+    width: '100%',
   },
   modalScrollContent: {
-  paddingBottom: 20,
+    paddingBottom: 20,
   },
   modalSection: {
-  marginBottom: 16,
-  padding: 12,
-  backgroundColor: '#f9f9f9',
-  borderRadius: 8,
+    marginBottom: 16,
+    padding: 12,
+    backgroundColor: '#f9f9f9',
+    borderRadius: 8,
   },
   modalSectionTitle: {
-  fontSize: 16,
-  fontWeight: 'bold',
-  marginBottom: 10,
-  color: '#007AFF',
+    fontSize: 16,
+    fontWeight: 'bold',
+    marginBottom: 10,
+    color: '#007AFF',
   },
   modalRow: {
-  flexDirection: 'row',
-  justifyContent: 'space-between',
-  paddingVertical: 6,
-  flexWrap: 'wrap',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    paddingVertical: 6,
+    flexWrap: 'wrap',
   },
   modalValue: {
-  fontWeight: '500',
-  color: '#333',
+    fontWeight: '500',
+    color: '#333',
   },
   modalBoldText: {
-  fontWeight: 'bold',
+    fontWeight: 'bold',
   },
   modalDivider: {
-  height: 1,
-  backgroundColor: '#ddd',
-  marginVertical: 8,
+    height: 1,
+    backgroundColor: '#ddd',
+    marginVertical: 8,
   },
   modalCloseButton: {
-  backgroundColor: '#007AFF',
-  padding: 12,
-  borderRadius: 8,
-  alignItems: 'center',
-  marginTop: 15,
+    backgroundColor: '#007AFF',
+    padding: 12,
+    borderRadius: 8,
+    alignItems: 'center',
+    marginTop: 15,
   },
   modalCloseButtonText: {
-  color: '#fff',
-  fontSize: 16,
-  fontWeight: '600',
+    color: '#fff',
+    fontSize: 16,
+    fontWeight: '600',
   },
 });
