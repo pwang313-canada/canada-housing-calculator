@@ -26,17 +26,13 @@ export default function BuyingCalculator() {
 
   // Format number with commas
   const formatNumberWithCommas = (value: string) => {
-    // Remove non-digit characters
     const numericValue = value.replace(/\D/g, '');
-    // Format with commas
     return numericValue.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
   };
 
   // Handle purchase price input with commas
   const handlePurchasePriceChange = (text: string) => {
-    // Remove commas for processing
     const rawValue = text.replace(/,/g, '');
-    // Only allow numbers
     if (/^\d*$/.test(rawValue)) {
       setPurchasePrice(formatNumberWithCommas(rawValue));
     }
@@ -106,50 +102,57 @@ export default function BuyingCalculator() {
           </View>
         </View> */}
 
-        <View style={styles.inputGroup}>
-          <Text style={styles.label}>Purchase Price ($)</Text>
-          <TextInput
-            style={styles.input}
-            keyboardType="numeric"
-            value={purchasePrice}
-            onChangeText={handlePurchasePriceChange}
-            placeholder="e.g., 600,000"
-          />
+        {/* Row 1: Purchase Price and Down Payment side by side */}
+        <View style={styles.row}>
+          <View style={[styles.halfWidth, styles.rightMargin]}>
+            <Text style={styles.label}>Purchase Price ($)</Text>
+            <TextInput
+              style={styles.input}
+              keyboardType="numeric"
+              value={purchasePrice}
+              onChangeText={handlePurchasePriceChange}
+              placeholder="e.g., 600,000"
+            />
+          </View>
+          
+          <View style={styles.halfWidth}>
+            <Text style={styles.label}>Down Payment (%)</Text>
+            <TextInput
+              style={styles.input}
+              keyboardType="numeric"
+              value={downPaymentPercent}
+              onChangeText={setDownPaymentPercent}
+              placeholder="e.g., 20"
+            />
+          </View>
         </View>
 
-        <View style={styles.inputGroup}>
-          <Text style={styles.label}>Down Payment (%)</Text>
-          <TextInput
-            style={styles.input}
-            keyboardType="numeric"
-            value={downPaymentPercent}
-            onChangeText={setDownPaymentPercent}
-            placeholder="e.g., 20"
-          />
+        {/* Row 2: Interest Rate and Amortization side by side */}
+        <View style={styles.row}>
+          <View style={[styles.halfWidth, styles.rightMargin]}>
+            <Text style={styles.label}>Interest Rate (%)</Text>
+            <TextInput
+              style={styles.input}
+              keyboardType="numeric"
+              value={interestRate}
+              onChangeText={setInterestRate}
+              placeholder="e.g., 5"
+            />
+          </View>
+          
+          <View style={styles.halfWidth}>
+            <Text style={styles.label}>Amortization (Years)</Text>
+            <TextInput
+              style={styles.input}
+              keyboardType="numeric"
+              value={amortizationYears}
+              onChangeText={setAmortizationYears}
+              placeholder="e.g., 25"
+            />
+          </View>
         </View>
 
-        <View style={styles.inputGroup}>
-          <Text style={styles.label}>Interest Rate (%)</Text>
-          <TextInput
-            style={styles.input}
-            keyboardType="numeric"
-            value={interestRate}
-            onChangeText={setInterestRate}
-            placeholder="e.g., 5"
-          />
-        </View>
-
-        <View style={styles.inputGroup}>
-          <Text style={styles.label}>Amortization (Years)</Text>
-          <TextInput
-            style={styles.input}
-            keyboardType="numeric"
-            value={amortizationYears}
-            onChangeText={setAmortizationYears}
-            placeholder="e.g., 25"
-          />
-        </View>
-
+        {/* Condo Fees - full width */}
         <View style={styles.inputGroup}>
           <Text style={styles.label}>Monthly Condo Fees ($)</Text>
           <TextInput
@@ -256,11 +259,22 @@ const styles = StyleSheet.create({
     marginBottom: 20,
     color: '#333',
   },
+  row: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginBottom: 15,
+  },
+  halfWidth: {
+    flex: 1,
+  },
+  rightMargin: {
+    marginRight: 10,
+  },
   inputGroup: {
     marginBottom: 15,
   },
   label: {
-    fontSize: 16,
+    fontSize: 14,
     fontWeight: '600',
     marginBottom: 8,
     color: '#555',

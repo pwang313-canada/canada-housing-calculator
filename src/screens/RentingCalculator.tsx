@@ -22,10 +22,33 @@ export default function RentingCalculator() {
 
   const cityOptions = getCityOptions();
 
+  const formatNumberWithCommas = (value: string) => {
+    const numericValue = value.replace(/\D/g, '');
+    return numericValue.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  };
+
+  const handleRentChange = (text: string) => {
+    const rawValue = text.replace(/,/g, '');
+    if (/^\d*$/.test(rawValue)) {
+      setMonthlyRent(formatNumberWithCommas(rawValue));
+    }
+  };
+
+  const handleParkingChange = (text: string) => {
+    const rawValue = text.replace(/,/g, '');
+    if (/^\d*$/.test(rawValue)) {
+      setParkingCost(formatNumberWithCommas(rawValue));
+    }
+  };
+
+  const parseNumericValue = (value: string) => {
+    return parseFloat(value.replace(/,/g, '')) || 0;
+  };
+
   const calculate = () => {
-    const rent = parseFloat(monthlyRent);
+    const rent = parseNumericValue(monthlyRent);
     const increase = parseFloat(annualRentIncrease);
-    const parking = parseFloat(parkingCost);
+    const parking = parseNumericValue(parkingCost);
     const location = getLocationData(selectedCity);
 
     if (!rent) {
@@ -46,6 +69,17 @@ export default function RentingCalculator() {
     return new Intl.NumberFormat('en-CA', {
       style: 'currency',
       currency: 'CAD',
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 0,
+    }).format(value);
+  };
+
+  const formatCurrencyWithCents = (value: number) => {
+    return new Intl.NumberFormat('en-CA', {
+      style: 'currency',
+      currency: 'CAD',
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
     }).format(value);
   };
 
@@ -68,35 +102,39 @@ export default function RentingCalculator() {
           </View>
         </View> */}
 
-        <View style={styles.inputGroup}>
-          <Text style={styles.label}>Monthly Rent ($)</Text>
-          <TextInput
-            style={styles.input}
-            keyboardType="numeric"
-            value={monthlyRent}
-            onChangeText={setMonthlyRent}
-            placeholder="e.g., 2000"
-          />
+        {/* Row 1: Monthly Rent and Annual Rent Increase side by side */}
+        <View style={styles.row}>
+          <View style={[styles.halfWidth, styles.rightMargin]}>
+            <Text style={styles.label}>Monthly Rent ($)</Text>
+            <TextInput
+              style={styles.input}
+              keyboardType="numeric"
+              value={monthlyRent}
+              onChangeText={handleRentChange}
+              placeholder="e.g., 2,000"
+            />
+          </View>
+          
+          <View style={styles.halfWidth}>
+            <Text style={styles.label}>Rent Increase (%)</Text>
+            <TextInput
+              style={styles.input}
+              keyboardType="numeric"
+              value={annualRentIncrease}
+              onChangeText={setAnnualRentIncrease}
+              placeholder="e.g., 2"
+            />
+          </View>
         </View>
 
-        <View style={styles.inputGroup}>
-          <Text style={styles.label}>Annual Rent Increase (%)</Text>
-          <TextInput
-            style={styles.input}
-            keyboardType="numeric"
-            value={annualRentIncrease}
-            onChangeText={setAnnualRentIncrease}
-            placeholder="e.g., 2"
-          />
-        </View>
-
+        {/* Parking Cost - full width */}
         <View style={styles.inputGroup}>
           <Text style={styles.label}>Monthly Parking Cost ($)</Text>
           <TextInput
             style={styles.input}
             keyboardType="numeric"
             value={parkingCost}
-            onChangeText={setParkingCost}
+            onChangeText={handleParkingChange}
             placeholder="e.g., 100"
           />
         </View>
@@ -110,23 +148,23 @@ export default function RentingCalculator() {
             <Text style={styles.resultTitle}>Monthly Breakdown</Text>
             <View style={styles.resultRow}>
               <Text style={styles.resultLabel}>Monthly Rent:</Text>
-              <Text style={styles.resultValue}>{formatCurrency(result.monthlyRent)}</Text>
+              <Text style={styles.resultValue}>{formatCurrencyWithCents(result.monthlyRent)}</Text>
             </View>
             <View style={styles.resultRow}>
               <Text style={styles.resultLabel}>Renter's Insurance:</Text>
-              <Text style={styles.resultValue}>{formatCurrency(result.rentersInsurance)}</Text>
+              <Text style={styles.resultValue}>{formatCurrencyWithCents(result.rentersInsurance)}</Text>
             </View>
             <View style={styles.resultRow}>
               <Text style={styles.resultLabel}>Utilities:</Text>
-              <Text style={styles.resultValue}>{formatCurrency(result.utilitiesMonthly)}</Text>
+              <Text style={styles.resultValue}>{formatCurrencyWithCents(result.utilitiesMonthly)}</Text>
             </View>
             <View style={styles.resultRow}>
               <Text style={styles.resultLabel}>Parking:</Text>
-              <Text style={styles.resultValue}>{formatCurrency(result.parkingCost)}</Text>
+              <Text style={styles.resultValue}>{formatCurrencyWithCents(result.parkingCost)}</Text>
             </View>
             <View style={[styles.resultRow, styles.totalRow]}>
               <Text style={styles.totalLabel}>Total Monthly Cost:</Text>
-              <Text style={styles.totalValue}>{formatCurrency(result.totalMonthlyCost)}</Text>
+              <Text style={styles.totalValue}>{formatCurrencyWithCents(result.totalMonthlyCost)}</Text>
             </View>
 
             <Text style={[styles.resultTitle, styles.secondTitle]}>Upfront Costs</Text>
@@ -165,11 +203,22 @@ const styles = StyleSheet.create({
     marginBottom: 20,
     color: '#333',
   },
+  row: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginBottom: 15,
+  },
+  halfWidth: {
+    flex: 1,
+  },
+  rightMargin: {
+    marginRight: 10,
+  },
   inputGroup: {
     marginBottom: 15,
   },
   label: {
-    fontSize: 16,
+    fontSize: 14,
     fontWeight: '600',
     marginBottom: 8,
     color: '#555',
