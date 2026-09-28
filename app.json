@@ -1,66 +1,44 @@
 {
   "expo": {
-    "name": "Canada Housing Calculator",
-    "slug": "canada-housing-calculator",
-    "version": "1.0.0",
-    "orientation": "portrait",
-    "userInterfaceStyle": "light",
-    "assetBundlePatterns": ["**/*"],
-    "ios": {
-      "supportsTablet": true,
-      "bundleIdentifier": "org.cakk.canadahousingcalculator",
-      "buildNumber": "1.0.0"
-    },
     "android": {
       "adaptiveIcon": {
         "backgroundColor": "#ffffff"
       },
       "package": "org.cakk.canadahousingcalculator",
-      "versionCode": 1,
-      "permissions": [
-        "android.permission.CAMERA",
-        "android.permission.READ_EXTERNAL_STORAGE",
-        "android.permission.WRITE_EXTERNAL_STORAGE",
-        "android.permission.RECORD_AUDIO"
-      ]
+      "versionCode": 1
     },
-    "web": {
-      "favicon": "./assets/favicon.png"
-    },
-    "plugins": [
-      [
-        "expo-build-properties",
-        {
-          "android": {
-            "compileSdkVersion": 35,
-            "targetSdkVersion": 35,
-            "buildToolsVersion": "35.0.0"
-          }
-        }
-      ],
-      [
-        "expo-camera",
-        {
-          "cameraPermission": "Allow $(PRODUCT_NAME) to access your camera."
-        }
-      ],
-      [
-        "expo-image-picker",
-        {
-          "photosPermission": "Allow $(PRODUCT_NAME) to access your photos."
-        }
-      ],
-      [
-        "expo-notifications",
-        {
-          "color": "#ffffff"
-        }
-      ]
+    "assetBundlePatterns": [
+      "**/*"
     ],
     "extra": {
       "eas": {
         "projectId": "your-project-id-here"
       }
+    },
+    "ios": {
+      "buildNumber": "1.0.0",
+      "bundleIdentifier": "org.cakk.canadahousingcalculator",
+      "supportsTablet": true
+    },
+    "name": "Canada Housing Calculator",
+    "orientation": "portrait",
+    "plugins": [
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "buildToolsVersion": "35.0.0",
+            "compileSdkVersion": 35,
+            "targetSdkVersion": 35
+          }
+        }
+      ]
+    ],
+    "slug": "canada-housing-calculator",
+    "userInterfaceStyle": "light",
+    "version": "1.0.0",
+    "web": {
+      "favicon": "./assets/favicon.png"
     }
   }
 }

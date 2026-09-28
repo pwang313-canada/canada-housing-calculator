@@ -1,109 +1,72 @@
-# canada-housing-calculator
+# Canada Housing Calculator
 
-A React Native Expo app built with Expo SDK 55.0.0
+A React Native Expo app (SDK 55) that compares buying vs. renting a home in Canada,
+with location-based cost data for 10 major Canadian cities and a net-worth projection chart.
 
-## Features
+## Screens
 
-- ✅ React Native Expo SDK 55.0.0
-- ✅ TypeScript support
-- ✅ React Navigation (Stack & Bottom Tabs)
-- ✅ React Native Paper UI components
-- ✅ Zustand state management
-- ✅ Axios HTTP client
-- ✅ Expo Camera support
-- ✅ Expo Image Picker
-- ✅ Expo Notifications
-- ✅ Expo Updates
+- **Home** — entry point with links to the three tools
+- **Buy** — mortgage payment, property tax, insurance, utilities, maintenance, condo fees,
+  upfront closing costs, and 5/10/20-year cost projections
+- **Rent** — monthly rent breakdown, security deposit, and 5/10/20-year projections with
+  annual rent increases
+- **Compare** — buy-vs-rent net-worth comparison with investment opportunity cost,
+  break-even analysis, a 20-year projection chart, and tap-for-details drill-downs
 
-## Getting Started
+## Project structure
+
+```
+App.tsx                    Entry — providers + navigation
+index.js                   Registers the root component (resolves ./App -> App.tsx)
+src/
+  navigation/AppNavigator.tsx   Bottom tabs: Home / Buy / Rent / Compare
+  screens/                      HomeScreen, BuyingCalculator, RentingCalculator, ComparisonResults
+  services/
+    calculator.ts            All financial math (mortgage, amortization, rent vs buy)
+    locationData.ts          Per-city cost data (tax rates, utilities, insurance, ...)
+  utils/format.ts            Currency / number formatting helpers
+  theme/theme.ts             react-native-paper theme
+  types/                     housing.ts (domain types), navigation.ts (nav params)
+```
+
+## Key implementation notes
+
+- **Canadian mortgage math**: monthly rate is derived from semi-annual compounding,
+  `(1 + i/2)^(1/6) - 1`, via `toCanadianMonthlyRate()` in `src/services/calculator.ts`.
+- **Land transfer tax** is currently a flat 2% of purchase price (`calculateBuying`).
+  Real LTT is marginal/tiered per province (plus Toronto's extra LTT) — a good next improvement.
+- The Compare screen's chart computes an exact net-worth value per labeled year using the
+  same engine functions as the table — no interpolation.
+
+## Getting started
 
 ### Prerequisites
 
-- Node.js 18 or higher
-- npm or yarn
-- Expo CLI
-- iOS Simulator (for iOS development) or Android Emulator (for Android development)
-- Expo Go app on your physical device (for testing)
+- Node.js 18+, npm, Expo CLI
+- iOS Simulator / Android Emulator, or the Expo Go app on a physical device
 
 ### Installation
 
-1. Clone the repository
-```bash
-cd canada-housing-calculator
-```
-
-2. Install dependencies
 ```bash
 npm install
-```
-
-3. Start the development server
-```bash
 npx expo start
 ```
 
-### Running the app
+After changing dependencies, run `npx expo install --fix`.
 
-- **iOS:** Press `i` in the terminal or run `npx expo start --ios`
-- **Android:** Press `a` in the terminal or run `npx expo start --android`
-- **Web:** Press `w` in the terminal or run `npx expo start --web`
+### Builds
 
-### Building for Production
-
-#### Android (APK)
 ```bash
-eas build -p android --profile preview
+npm run build:android   # eas build -p android
+npm run build:ios       # eas build -p ios
 ```
 
-#### Android (AAB for Play Store)
+Before your first EAS build, replace `extra.eas.projectId` in `app.json`
+(currently `"your-project-id-here"`) with your real Expo project ID.
+
+### Lint / format
+
 ```bash
-eas build -p android --profile production
+npm run lint
+npm run format
 ```
-
-#### iOS (for App Store)
-```bash
-eas build -p ios --profile production
-```
-
-## Project Structure
-
-```
-canada-housing-calculator/
-├── src/
-│   ├── components/     # Reusable components
-│   ├── screens/        # Screen components
-│   ├── navigation/     # Navigation configuration
-│   ├── services/       # API and external services
-│   ├── store/          # Zustand stores
-│   ├── utils/          # Utility functions
-│   ├── hooks/          # Custom hooks
-│   ├── theme/          # Theme configuration
-│   └── types/          # TypeScript type definitions
-├── assets/             # Images, fonts, etc.
-├── App.tsx             # Main app component
-├── app.json            # Expo configuration
-└── package.json        # Dependencies
-```
-
-## Publishing to App Stores
-
-### Google Play Store
-1. Generate an Android App Bundle (AAB):
-   ```bash
-   eas build -p android --profile production
-   ```
-2. Upload the AAB to Google Play Console
-3. Complete the store listing and release
-
-### Apple App Store
-1. Generate an iOS build:
-   ```bash
-   eas build -p ios --profile production
-   ```
-2. Upload to App Store Connect
-3. Complete the app information and submit for review
-
-## License
-
-MIT
-# canada-housing-calculator

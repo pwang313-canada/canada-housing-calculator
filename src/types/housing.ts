@@ -7,9 +7,6 @@ export interface LocationData {
   utilitiesCost: number;
   insuranceCost: number;
   maintenanceCostPercent: number;
-  transitScore: number;
-  walkScore: number;
-  crimeIndex: number;
 }
 
 export interface BuyingCalculation {
@@ -59,38 +56,35 @@ export interface InvestmentScenario {
   totalInterest: number;
 }
 
+export type BuyOrRent = 'buy' | 'rent' | 'neutral';
+
+export interface NetWorthByYear {
+  after3Years: number;
+  after5Years: number;
+  after10Years: number;
+  after20Years: number;
+}
+
 export interface ComparisonResult {
   buying: BuyingCalculation;
   renting: RentingCalculation;
-  investmentScenario: InvestmentScenario;
-  
+
   // Monthly cash flow comparison
   monthlyDifference: number;
   yearlyDifference: number;
-  
+
   // Net worth comparison after selling house
-  buyingNetWorth: {
-    after3Years: number;
-    after5Years: number;
-    after10Years: number;
-    after20Years: number;
-  };
-  
-  rentingNetWorth: {
-    after3Years: number;
-    after5Years: number;
-    after10Years: number;
-    after20Years: number;
-  };
-  
+  buyingNetWorth: NetWorthByYear;
+  rentingNetWorth: NetWorthByYear;
+
   // Recommendations
-  recommendation: 'buy' | 'rent' | 'neutral';
+  recommendation: BuyOrRent;
   breakEvenYears: number;
   bestOptionByYear: {
-    year3: string;
-    year5: string;
-    year10: string;
-    year20: string;
+    year3: BuyOrRent;
+    year5: BuyOrRent;
+    year10: BuyOrRent;
+    year20: BuyOrRent;
   };
 }
 
@@ -98,5 +92,4 @@ export interface MarketAssumptions {
   homeAppreciationRate: number;
   investmentReturnRate: number;
   sellingCostPercent: number;
-  capitalGainsTaxRate: number;
 }

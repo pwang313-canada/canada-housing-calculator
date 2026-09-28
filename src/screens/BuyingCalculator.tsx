@@ -11,7 +11,13 @@ import {
 import { Picker } from '@react-native-picker/picker';
 import { getCityOptions, getLocationData } from '../services/locationData';
 import { calculateBuying } from '../services/calculator';
-import { LocationData, BuyingCalculation } from '../types/housing';
+import { BuyingCalculation } from '../types/housing';
+import {
+  formatCurrency,
+  formatCurrencyWithCents,
+  formatNumberWithCommas,
+  parseNumericValue,
+} from '../utils/format';
 
 export default function BuyingCalculator() {
   const [selectedCity, setSelectedCity] = useState('Toronto');
@@ -24,23 +30,12 @@ export default function BuyingCalculator() {
 
   const cityOptions = getCityOptions();
 
-  // Format number with commas
-  const formatNumberWithCommas = (value: string) => {
-    const numericValue = value.replace(/\D/g, '');
-    return numericValue.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
-  };
-
-  // Handle purchase price input with commas
-  const handlePurchasePriceChange = (text: string) => {
+  // Handle comma-formatted money input
+  const handleMoneyChange = (text: string, setter: (v: string) => void) => {
     const rawValue = text.replace(/,/g, '');
     if (/^\d*$/.test(rawValue)) {
-      setPurchasePrice(formatNumberWithCommas(rawValue));
+      setter(formatNumberWithCommas(rawValue));
     }
-  };
-
-  // Parse value without commas for calculation
-  const parseNumericValue = (value: string) => {
-    return parseFloat(value.replace(/,/g, '')) || 0;
   };
 
   const calculate = () => {
@@ -61,34 +56,15 @@ export default function BuyingCalculator() {
       return;
     }
 
-    const calculation = calculateBuying(price, downPercent, rate, years, location, fees);
-    setResult(calculation);
-  };
-
-  const formatCurrency = (value: number) => {
-    return new Intl.NumberFormat('en-CA', {
-      style: 'currency',
-      currency: 'CAD',
-      minimumFractionDigits: 0,
-      maximumFractionDigits: 0,
-    }).format(value);
-  };
-
-  const formatCurrencyWithCents = (value: number) => {
-    return new Intl.NumberFormat('en-CA', {
-      style: 'currency',
-      currency: 'CAD',
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
-    }).format(value);
+    setResult(calculateBuying(price, downPercent, rate, years, location, fees));
   };
 
   return (
     <ScrollView style={styles.container}>
       <View style={styles.content}>
         <Text style={styles.title}>Buying Calculator</Text>
-        
-        {/* <View style={styles.inputGroup}>
+
+        <View style={styles.inputGroup}>
           <Text style={styles.label}>Location</Text>
           <View style={styles.pickerContainer}>
             <Picker
@@ -100,7 +76,7 @@ export default function BuyingCalculator() {
               ))}
             </Picker>
           </View>
-        </View> */}
+        </View>
 
         {/* Row 1: Purchase Price and Down Payment side by side */}
         <View style={styles.row}>
@@ -110,11 +86,11 @@ export default function BuyingCalculator() {
               style={styles.input}
               keyboardType="numeric"
               value={purchasePrice}
-              onChangeText={handlePurchasePriceChange}
+              onChangeText={(text) => handleMoneyChange(text, setPurchasePrice)}
               placeholder="e.g., 600,000"
             />
           </View>
-          
+
           <View style={styles.halfWidth}>
             <Text style={styles.label}>Down Payment (%)</Text>
             <TextInput
@@ -139,7 +115,7 @@ export default function BuyingCalculator() {
               placeholder="e.g., 5"
             />
           </View>
-          
+
           <View style={styles.halfWidth}>
             <Text style={styles.label}>Amortization (Years)</Text>
             <TextInput
@@ -159,12 +135,7 @@ export default function BuyingCalculator() {
             style={styles.input}
             keyboardType="numeric"
             value={condoFees}
-            onChangeText={(text) => {
-              const rawValue = text.replace(/,/g, '');
-              if (/^\d*$/.test(rawValue)) {
-                setCondoFees(formatNumberWithCommas(rawValue));
-              }
-            }}
+            onChangeText={(text) => handleMoneyChange(text, setCondoFees)}
             placeholder="e.g., 500"
           />
         </View>
@@ -237,6 +208,10 @@ export default function BuyingCalculator() {
             <View style={styles.resultRow}>
               <Text style={styles.resultLabel}>10-Year Total Cost:</Text>
               <Text style={styles.resultValue}>{formatCurrency(result.tenYearProjection)}</Text>
+            </View>
+            <View style={styles.resultRow}>
+              <Text style={styles.resultLabel}>20-Year Total Cost:</Text>
+              <Text style={styles.resultValue}>{formatCurrency(result.twentyYearProjection)}</Text>
             </View>
           </View>
         )}

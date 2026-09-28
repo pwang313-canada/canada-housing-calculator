@@ -15,6 +15,6 @@
     "module": "esnext",
     "isolatedModules": true
   },
-  "include": ["**/*.ts", "**/*.tsx", "App.tsx", "App.js"],
+  "include": ["**/*.ts", "**/*.tsx", "App.tsx"],
   "exclude": ["node_modules", "babel.config.js", "metro.config.js"]
 }

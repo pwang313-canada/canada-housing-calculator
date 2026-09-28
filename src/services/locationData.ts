@@ -10,9 +10,6 @@ export const canadianCitiesData: LocationData[] = [
     utilitiesCost: 250,
     insuranceCost: 120,
     maintenanceCostPercent: 0.01,
-    transitScore: 78,
-    walkScore: 85,
-    crimeIndex: 45,
   },
   {
     city: 'Vancouver',
@@ -23,9 +20,6 @@ export const canadianCitiesData: LocationData[] = [
     utilitiesCost: 200,
     insuranceCost: 130,
     maintenanceCostPercent: 0.01,
-    transitScore: 74,
-    walkScore: 80,
-    crimeIndex: 40,
   },
   {
     city: 'Montreal',
@@ -36,9 +30,6 @@ export const canadianCitiesData: LocationData[] = [
     utilitiesCost: 200,
     insuranceCost: 80,
     maintenanceCostPercent: 0.01,
-    transitScore: 70,
-    walkScore: 75,
-    crimeIndex: 35,
   },
   {
     city: 'Calgary',
@@ -49,9 +40,6 @@ export const canadianCitiesData: LocationData[] = [
     utilitiesCost: 280,
     insuranceCost: 100,
     maintenanceCostPercent: 0.01,
-    transitScore: 65,
-    walkScore: 70,
-    crimeIndex: 48,
   },
   {
     city: 'Edmonton',
@@ -62,9 +50,6 @@ export const canadianCitiesData: LocationData[] = [
     utilitiesCost: 300,
     insuranceCost: 90,
     maintenanceCostPercent: 0.01,
-    transitScore: 62,
-    walkScore: 68,
-    crimeIndex: 50,
   },
   {
     city: 'Ottawa',
@@ -75,9 +60,6 @@ export const canadianCitiesData: LocationData[] = [
     utilitiesCost: 230,
     insuranceCost: 100,
     maintenanceCostPercent: 0.01,
-    transitScore: 68,
-    walkScore: 72,
-    crimeIndex: 32,
   },
   {
     city: 'Mississauga',
@@ -88,9 +70,6 @@ export const canadianCitiesData: LocationData[] = [
     utilitiesCost: 240,
     insuranceCost: 110,
     maintenanceCostPercent: 0.01,
-    transitScore: 60,
-    walkScore: 65,
-    crimeIndex: 42,
   },
   {
     city: 'Winnipeg',
@@ -101,9 +80,6 @@ export const canadianCitiesData: LocationData[] = [
     utilitiesCost: 270,
     insuranceCost: 85,
     maintenanceCostPercent: 0.01,
-    transitScore: 55,
-    walkScore: 60,
-    crimeIndex: 55,
   },
   {
     city: 'Quebec City',
@@ -114,9 +90,6 @@ export const canadianCitiesData: LocationData[] = [
     utilitiesCost: 210,
     insuranceCost: 75,
     maintenanceCostPercent: 0.01,
-    transitScore: 58,
-    walkScore: 78,
-    crimeIndex: 28,
   },
   {
     city: 'Hamilton',
@@ -127,9 +100,6 @@ export const canadianCitiesData: LocationData[] = [
     utilitiesCost: 250,
     insuranceCost: 105,
     maintenanceCostPercent: 0.01,
-    transitScore: 56,
-    walkScore: 68,
-    crimeIndex: 47,
   },
 ];
 

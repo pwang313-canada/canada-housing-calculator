@@ -12,6 +12,12 @@ import { Picker } from '@react-native-picker/picker';
 import { getCityOptions, getLocationData } from '../services/locationData';
 import { calculateRenting } from '../services/calculator';
 import { RentingCalculation } from '../types/housing';
+import {
+  formatCurrency,
+  formatCurrencyWithCents,
+  formatNumberWithCommas,
+  parseNumericValue,
+} from '../utils/format';
 
 export default function RentingCalculator() {
   const [selectedCity, setSelectedCity] = useState('Toronto');
@@ -22,27 +28,12 @@ export default function RentingCalculator() {
 
   const cityOptions = getCityOptions();
 
-  const formatNumberWithCommas = (value: string) => {
-    const numericValue = value.replace(/\D/g, '');
-    return numericValue.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
-  };
-
-  const handleRentChange = (text: string) => {
+  // Handle comma-formatted money input
+  const handleMoneyChange = (text: string, setter: (v: string) => void) => {
     const rawValue = text.replace(/,/g, '');
     if (/^\d*$/.test(rawValue)) {
-      setMonthlyRent(formatNumberWithCommas(rawValue));
+      setter(formatNumberWithCommas(rawValue));
     }
-  };
-
-  const handleParkingChange = (text: string) => {
-    const rawValue = text.replace(/,/g, '');
-    if (/^\d*$/.test(rawValue)) {
-      setParkingCost(formatNumberWithCommas(rawValue));
-    }
-  };
-
-  const parseNumericValue = (value: string) => {
-    return parseFloat(value.replace(/,/g, '')) || 0;
   };
 
   const calculate = () => {
@@ -61,34 +52,15 @@ export default function RentingCalculator() {
       return;
     }
 
-    const calculation = calculateRenting(rent, location, increase, parking);
-    setResult(calculation);
-  };
-
-  const formatCurrency = (value: number) => {
-    return new Intl.NumberFormat('en-CA', {
-      style: 'currency',
-      currency: 'CAD',
-      minimumFractionDigits: 0,
-      maximumFractionDigits: 0,
-    }).format(value);
-  };
-
-  const formatCurrencyWithCents = (value: number) => {
-    return new Intl.NumberFormat('en-CA', {
-      style: 'currency',
-      currency: 'CAD',
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
-    }).format(value);
+    setResult(calculateRenting(rent, location, increase, parking));
   };
 
   return (
     <ScrollView style={styles.container}>
       <View style={styles.content}>
         <Text style={styles.title}>Renting Calculator</Text>
-        
-        {/* <View style={styles.inputGroup}>
+
+        <View style={styles.inputGroup}>
           <Text style={styles.label}>Location</Text>
           <View style={styles.pickerContainer}>
             <Picker
@@ -100,7 +72,7 @@ export default function RentingCalculator() {
               ))}
             </Picker>
           </View>
-        </View> */}
+        </View>
 
         {/* Row 1: Monthly Rent and Annual Rent Increase side by side */}
         <View style={styles.row}>
@@ -110,11 +82,11 @@ export default function RentingCalculator() {
               style={styles.input}
               keyboardType="numeric"
               value={monthlyRent}
-              onChangeText={handleRentChange}
+              onChangeText={(text) => handleMoneyChange(text, setMonthlyRent)}
               placeholder="e.g., 2,000"
             />
           </View>
-          
+
           <View style={styles.halfWidth}>
             <Text style={styles.label}>Rent Increase (%)</Text>
             <TextInput
@@ -134,7 +106,7 @@ export default function RentingCalculator() {
             style={styles.input}
             keyboardType="numeric"
             value={parkingCost}
-            onChangeText={handleParkingChange}
+            onChangeText={(text) => handleMoneyChange(text, setParkingCost)}
             placeholder="e.g., 100"
           />
         </View>
@@ -181,6 +153,10 @@ export default function RentingCalculator() {
             <View style={styles.resultRow}>
               <Text style={styles.resultLabel}>10-Year Total:</Text>
               <Text style={styles.resultValue}>{formatCurrency(result.tenYearProjection)}</Text>
+            </View>
+            <View style={styles.resultRow}>
+              <Text style={styles.resultLabel}>20-Year Total:</Text>
+              <Text style={styles.resultValue}>{formatCurrency(result.twentyYearProjection)}</Text>
             </View>
           </View>
         )}

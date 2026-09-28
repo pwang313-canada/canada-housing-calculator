@@ -2,9 +2,11 @@ import React from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity } from 'react-native';
 import { Card, Title, Paragraph } from 'react-native-paper';
 import { useNavigation } from '@react-navigation/native';
+import { BottomTabNavigationProp } from '@react-navigation/bottom-tabs';
+import { MainTabParamList } from '../types/navigation';
 
 export default function HomeScreen() {
-  const navigation = useNavigation();
+  const navigation = useNavigation<BottomTabNavigationProp<MainTabParamList>>();
 
   return (
     <ScrollView style={styles.container}>
@@ -22,7 +24,7 @@ export default function HomeScreen() {
         <View style={styles.grid}>
           <TouchableOpacity 
             style={styles.gridItem}
-            onPress={() => navigation.navigate('Buy' as never)}
+            onPress={() => navigation.navigate('Buy')}
           >
             <Text style={styles.gridIcon}>🏠</Text>
             <Text style={styles.gridTitle}>Buying Calculator</Text>
@@ -33,7 +35,7 @@ export default function HomeScreen() {
 
           <TouchableOpacity 
             style={styles.gridItem}
-            onPress={() => navigation.navigate('Rent' as never)}
+            onPress={() => navigation.navigate('Rent')}
           >
             <Text style={styles.gridIcon}>🏢</Text>
             <Text style={styles.gridTitle}>Renting Calculator</Text>
@@ -44,7 +46,7 @@ export default function HomeScreen() {
 
           <TouchableOpacity 
             style={styles.gridItem}
-            onPress={() => navigation.navigate('Compare' as never)}
+            onPress={() => navigation.navigate('Compare')}
           >
             <Text style={styles.gridIcon}>📊</Text>
             <Text style={styles.gridTitle}>Comparison Tool</Text>
